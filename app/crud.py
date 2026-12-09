@@ -4,6 +4,7 @@ Toda la validación de negocio vive aquí para que las rutas de FastAPI queden
 delgadas y las reglas se puedan probar sin levantar el servidor.
 """
 
+import unicodedata
 from datetime import datetime, timezone
 
 from .database import sesion
@@ -44,6 +45,42 @@ def listar_notas() -> list[dict]:
         ).fetchall()
 
     return [dict(fila) for fila in filas]
+
+
+def _sin_tildes(texto: str) -> str:
+    """Elimina las tildes y diacríticos para comparar sin distinguirlos."""
+    descompuesto = unicodedata.normalize("NFD", texto)
+    return "".join(
+        caracter
+        for caracter in descompuesto
+        if unicodedata.category(caracter) != "Mn"
+    )
+
+
+def buscar_notas(termino: str | None) -> list[dict]:
+    """Devuelve las notas cuyo texto contiene el término recibido.
+
+    La búsqueda es parcial (no exige coincidir desde el inicio), ignora
+    mayúsculas/minúsculas y no distingue tildes ni ``ñ``. Un término vacío
+    o nulo devuelve todas las notas, igual que el listado completo.
+
+    La comparación se hace en memoria: el volumen de notas de una libreta
+    personal es pequeño y así el comportamiento es idéntico en cualquier
+    plataforma, algo que ``LIKE`` de SQLite no garantiza con caracteres no
+    ASCII.
+    """
+    consulta = (termino or "").strip()
+
+    if not consulta:
+        return listar_notas()
+
+    objetivo = _sin_tildes(consulta).casefold()
+
+    return [
+        nota
+        for nota in listar_notas()
+        if objetivo in _sin_tildes(nota["texto"]).casefold()
+    ]
 
 
 def obtener_nota(nota_id: int) -> dict | None:

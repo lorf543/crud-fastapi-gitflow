@@ -137,8 +137,50 @@ button:focus-visible {
   margin-top: 2rem;
 }
 
+.barra-busqueda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.barra-busqueda h2 {
+  margin: 0;
+}
+
+.form-busqueda {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-busqueda input[type="search"] {
+  width: 14rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: inherit;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-busqueda input[type="search"]:focus {
+  outline: none;
+  border-color: var(--primario);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.form-busqueda .boton-secundario {
+  padding: 0.5rem 0.75rem;
+}
+
 .lista h2 {
-  margin: 0 0 1rem;
+  margin: 0;
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;

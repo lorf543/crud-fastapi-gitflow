@@ -9,6 +9,8 @@ data/*.db-journal
 .pytest_cache/
 .coverage
 htmlcov/
+reports/e2e.db
+reports/__pycache__/
 .DS_Store
 Thumbs.db
 .idea/
