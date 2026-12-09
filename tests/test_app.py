@@ -142,3 +142,58 @@ def test_eliminar_nota_inexistente_devuelve_404() -> None:
     respuesta = cliente.post("/notas/999/eliminar", follow_redirects=False)
 
     assert respuesta.status_code == 404
+
+
+# ---------------------------------------------------------------------------
+# Búsqueda de notas (HU-06)
+# ---------------------------------------------------------------------------
+def test_el_listado_incluye_el_campo_de_busqueda() -> None:
+    pagina = cliente.get("/")
+
+    assert 'id="buscar"' in pagina.text
+    assert 'name="buscar"' in pagina.text
+
+
+def test_buscar_filtra_el_listado() -> None:
+    cliente.post("/notas", data={"texto": "Comprar café"})
+    cliente.post("/notas", data={"texto": "Llamar al dentista"})
+
+    pagina = cliente.get("/", params={"buscar": "café"})
+
+    assert "Comprar café" in pagina.text
+    assert "Llamar al dentista" not in pagina.text
+    assert "Notas guardadas (1)" in pagina.text
+
+
+def test_buscar_es_insensible_a_mayusculas_y_tildes() -> None:
+    cliente.post("/notas", data={"texto": "Reunión con el equipo"})
+
+    pagina = cliente.get("/", params={"buscar": "REUNION"})
+
+    assert "Reunión con el equipo" in pagina.text
+
+
+def test_buscar_sin_coincidencias_muestra_mensaje() -> None:
+    cliente.post("/notas", data={"texto": "Nota existente"})
+
+    pagina = cliente.get("/", params={"buscar": "inexistente"})
+
+    assert "No se encontraron notas" in pagina.text
+    assert "inexistente" in pagina.text
+
+
+def test_buscar_con_termino_vacio_muestra_todo() -> None:
+    cliente.post("/notas", data={"texto": "Única nota"})
+
+    pagina = cliente.get("/", params={"buscar": "   "})
+
+    assert "Única nota" in pagina.text
+
+
+def test_la_barra_de_busqueda_ofrece_limpiar() -> None:
+    cliente.post("/notas", data={"texto": "Algo"})
+
+    pagina = cliente.get("/", params={"buscar": "algo"})
+
+    assert 'href="/"' in pagina.text
+    assert "Limpiar" in pagina.text

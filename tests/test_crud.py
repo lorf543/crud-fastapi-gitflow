@@ -69,3 +69,58 @@ def test_texto_vacio_es_rechazado(texto) -> None:
 def test_texto_demasiado_largo_es_rechazado() -> None:
     with pytest.raises(crud.TextoInvalidoError):
         crud.crear_nota("a" * (crud.LONGITUD_MAXIMA + 1))
+
+
+# ---------------------------------------------------------------------------
+# Búsqueda de notas
+# ---------------------------------------------------------------------------
+def test_buscar_notas_encuentra_coincidencias_parciales() -> None:
+    crud.crear_nota("Comprar café por la mañana")
+    crud.crear_nota("Llamar al dentista")
+
+    resultados = crud.buscar_notas("café")
+
+    assert [nota["texto"] for nota in resultados] == ["Comprar café por la mañana"]
+
+
+def test_buscar_notas_ignora_mayusculas_y_minusculas() -> None:
+    crud.crear_nota("Reunión con el equipo")
+
+    assert crud.buscar_notas("REUNIÓN") != []
+    assert crud.buscar_notas("reunión") != []
+
+
+def test_buscar_notas_con_termino_vacio_devuelve_todo() -> None:
+    crud.crear_nota("primera")
+    crud.crear_nota("segunda")
+
+    assert len(crud.buscar_notas("")) == 2
+    assert len(crud.buscar_notas(None)) == 2
+    assert len(crud.buscar_notas("   ")) == 2
+
+
+def test_buscar_notas_sin_coincidencias_devuelve_lista_vacia() -> None:
+    crud.crear_nota("nota existente")
+
+    assert crud.buscar_notas("inexistente") == []
+
+
+def test_buscar_notas_es_insensible_a_caracteres_comodin() -> None:
+    crud.crear_nota("tengo un 100% de energía")
+    crud.crear_nota("nota sin porcentaje")
+
+    resultados = crud.buscar_notas("%")
+
+    assert [nota["texto"] for nota in resultados] == ["tengo un 100% de energía"]
+
+
+def test_buscar_notas_respeta_el_orden_mas_reciente_primero() -> None:
+    crud.crear_nota("comprar pan")
+    crud.crear_nota("comprar leche")
+
+    resultados = crud.buscar_notas("comprar")
+
+    assert [nota["texto"] for nota in resultados] == [
+        "comprar leche",
+        "comprar pan",
+    ]
