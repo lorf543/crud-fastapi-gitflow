@@ -28,9 +28,27 @@
   {% endif %}
 
   <section class="lista">
-    <h2>Notas guardadas ({{ items|length }})</h2>
+    <div class="barra-busqueda">
+      <h2>Notas guardadas ({{ items|length }})</h2>
+      <form class="form-busqueda" action="/" method="get" role="search">
+        <label class="oculto" for="buscar">Buscar notas</label>
+        <input
+          id="buscar"
+          type="search"
+          name="buscar"
+          value="{{ termino|default('') }}"
+          placeholder="Buscar en mis notas..."
+        >
+        <button type="submit" class="boton-secundario">Buscar</button>
+        {% if hay_busqueda %}
+          <a class="boton-secundario" href="/">Limpiar</a>
+        {% endif %}
+      </form>
+    </div>
 
-    {% if items %}
+    {% if hay_busqueda and not items %}
+      <p class="vacio">No se encontraron notas para “{{ termino }}”.</p>
+    {% elif items %}
       <ul class="items">
         {% for item in items %}
           {% if editar_id == item.id %}

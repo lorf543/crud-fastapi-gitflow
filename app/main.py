@@ -44,24 +44,39 @@ def _renderizar_indice(
     error: str | None = None,
     borrador: str = "",
     editar_id: int | None = None,
+    termino: str = "",
+    resultados: list[dict] | None = None,
 ) -> HTMLResponse:
     """Renderiza la página principal con el contexto habitual."""
+    items = (
+        crud.listar_notas() if resultados is None else resultados
+    )
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "items": crud.listar_notas(),
+            "items": items,
             "error": error,
             "borrador": borrador,
             "editar_id": editar_id,
+            "termino": termino,
+            "hay_busqueda": bool(termino.strip()),
         },
         status_code=estado,
     )
 
 
 @app.get("/", response_class=HTMLResponse)
-def inicio(request: Request, editar: int | None = None) -> HTMLResponse:
-    """Renderiza la página principal, opcionalmente con una nota en edición."""
+def inicio(request: Request, editar: int | None = None, buscar: str = "") -> HTMLResponse:
+    """Renderiza la página principal, con búsqueda opcional de notas."""
+    termino = buscar.strip()
+    if termino:
+        return _renderizar_indice(
+            request,
+            termino=termino,
+            resultados=crud.buscar_notas(termino),
+        )
+
     return _renderizar_indice(request, editar_id=editar)
 
 
