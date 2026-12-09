@@ -65,6 +65,7 @@ interactiva de la API en <http://127.0.0.1:8000/docs>.
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | GET | `/` | Página principal con el formulario y el listado |
+| GET | `/?buscar=texto` | Filtra el listado por coincidencia parcial |
 | POST | `/notas` | Crea una nota con el texto enviado en el formulario |
 | POST | `/notas/{id}/editar` | Actualiza el texto de una nota existente |
 | POST | `/notas/{id}/eliminar` | Elimina una nota existente |
@@ -72,10 +73,43 @@ interactiva de la API en <http://127.0.0.1:8000/docs>.
 
 ## Pruebas
 
+El proyecto tiene dos niveles de pruebas automatizadas:
+
+### 1. Unitarias y de integración (pytest)
+
 ```bash
 pip install -r requirements-dev.txt
-pytest
+pytest                    # 38 pruebas: capa de negocio + rutas HTTP
+pytest --cov=app          # cobertura de código (96% actual)
 ```
+
+### 2. End-to-end con Selenium (E2E)
+
+```bash
+pytest tests_e2e                                        # 18 escenarios en Chrome headless
+pytest tests_e2e --html=reports/reporte_e2e.html --self-contained-html
+```
+
+Estas pruebas:
+
+1. Arrancan la aplicación con **uvicorn** en un puerto dedicado (8099).
+2. Ejecutan los escenarios en **Chrome headless** sobre la interfaz real.
+3. Generan una **captura automática de cada escenario** en
+   `reports/screenshots/`.
+4. Generan el **reporte HTML** con las capturas embebidas en
+   `reports/reporte_e2e.html`.
+
+Los archivos de `reports/` (capturas, reporte y cobertura) son la evidencia
+de la automatización ejecutada.
+
+### Cobertura por escenarios
+
+| Historia | Archivo E2E | Escenarios |
+| --- | --- | --- |
+| HU-01 Crear nota | `tests_e2e/test_hu01_crear_nota.py` | 5 (feliz + negativos + límite) |
+| HU-02 Editar nota | `tests_e2e/test_hu02_editar_nota.py` | 4 (feliz + negativos) |
+| HU-03 Eliminar nota | `tests_e2e/test_hu03_eliminar_nota.py` | 3 (feliz + negativos) |
+| HU-06 Buscar notas | `tests_e2e/test_hu06_buscar_notas.py` | 6 (feliz + negativos + límites) |
 
 ## Estructura del proyecto
 
@@ -83,9 +117,15 @@ pytest
 crud-fastapi-gitflow/
 ├── app/
 │   ├── main.py            # Aplicación FastAPI y rutas
+│   ├── crud.py            # Reglas de negocio y búsqueda
 │   ├── templates/         # Plantillas Jinja2
 │   └── static/            # Hoja de estilos
-├── tests/                 # Pruebas automatizadas
+├── tests/                 # Pruebas unitarias y de integración (pytest)
+├── tests_e2e/             # Pruebas end-to-end (Selenium + Chrome headless)
+│   ├── conftest.py        # Servidor, navegador y capturas automáticas
+│   └── utilidades.py      # Auxiliares compartidos por los escenarios
+├── reports/               # Evidencia: capturas, reporte HTML y cobertura
+├── pytest.ini
 ├── requirements.txt
 └── requirements-dev.txt
 ```
